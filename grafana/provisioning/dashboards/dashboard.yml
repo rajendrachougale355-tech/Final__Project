@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: "GharKaDabba Dashboards"
+    orgId: 1
+    folder: "GharKaDabba"
+    type: file
+    disableDeletion: false
+    editable: true
+    options:
+      path: /etc/grafana/dashboards

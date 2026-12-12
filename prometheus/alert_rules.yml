@@ -1,0 +1,20 @@
+groups:
+  - name: gharkadabba_alerts
+    rules:
+      - alert: GharKaDabbaAppDown
+        expr: up{job="gharkadabba_web"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "GharKaDabba web target is unreachable"
+          description: "Prometheus could not scrape /metrics from web:5000 for 30 seconds."
+
+      - alert: HighOrderRequestLatency
+        expr: histogram_quantile(0.95, sum(rate(flask_http_request_duration_seconds_bucket[2m])) by (le)) > 2
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "95th percentile HTTP request latency above 2s"
+          description: "Requests to GharKaDabba are taking longer than 2 seconds."

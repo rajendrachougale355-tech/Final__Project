@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Home Chef Portal | GharKaDabba</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; }
+    .container { max-width: 960px; margin: 0 auto; padding: 28px 18px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.55rem; color: #38bdf8; }
+    .subtitle { margin: 4px 0 0; color: #94a3b8; font-size: 0.9rem; }
+    .nav-link { background: #1e293b; color: #f8fafc; text-decoration: none; padding: 9px 14px; border-radius: 8px; border: 1px solid #334155; font-weight: 600; font-size: 0.9rem; }
+    .nav-link:hover { border-color: #38bdf8; color: #38bdf8; }
+    .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.92rem; }
+    .flash.success { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; }
+    .flash.error { background: #450a0a; color: #fecaca; border: 1px solid #ef4444; }
+    .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; margin-bottom: 24px; }
+    .panel h2 { margin: 0 0 14px; font-size: 1.15rem; color: #38bdf8; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; padding: 9px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.88rem; }
+    textarea { min-height: 70px; resize: vertical; }
+    .full { grid-column: 1 / -1; }
+    button { margin-top: 14px; background: #38bdf8; color: #0f172a; border: none; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    button:hover { background: #7dd3fc; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Home Chef Menu Publisher</h1>
+        <p class="subtitle">Post today's home-cooked thali, set portion limits, and manage cut-off times from home</p>
+      </div>
+      <a class="nav-link" href="/">← Customer View</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash {{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="panel">
+      <h2>Publish Today's Dabba Menu</h2>
+      <form method="POST" action="/chef">
+        <div class="form-grid">
+          <div>
+            <label>Home Chef / Kitchen Name</label>
+            <input type="text" name="chef_name" placeholder="e.g. Rekha Tai's Kitchen" required />
+          </div>
+          <div>
+            <label>Locality / Sector</label>
+            <input type="text" name="locality" placeholder="e.g. Sector 6, Ghansoli" required />
+          </div>
+          <div>
+            <label>FSSAI Basic Reg. No.</label>
+            <input type="text" name="fssai_no" placeholder="e.g. FSSAI-215260099123" required />
+          </div>
+          <div>
+            <label>Diet Type</label>
+            <select name="diet_type">
+              <option value="Veg">Veg</option>
+              <option value="Non-Veg">Non-Veg</option>
+            </select>
+          </div>
+          <div>
+            <label>Thali / Meal Title</label>
+            <input type="text" name="dish_title" placeholder="e.g. Pithla Bhakri & Thecha Thali" required />
+          </div>
+          <div>
+            <label>Price per Dabba (₹)</label>
+            <input type="number" name="price_inr" min="1" placeholder="90" required />
+          </div>
+          <div>
+            <label>Available Portions Today</label>
+            <input type="number" name="portions_left" min="0" placeholder="12" required />
+          </div>
+          <div>
+            <label>Order Cut-off Time</label>
+            <input type="text" name="cutoff_time" value="11:00 AM" required />
+          </div>
+          <div class="full">
+            <label>What's Inside the Dabba?</label>
+            <textarea name="description" placeholder="e.g. 2 Jowar Bhakri, Besan Pithla, Garlic Thecha, Steamed Rice, Salad" required></textarea>
+          </div>
+        </div>
+        <button type="submit">Publish Menu</button>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Active Kitchen Menus</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Kitchen</th>
+            <th>Locality</th>
+            <th>Meal</th>
+            <th>Type</th>
+            <th>Price</th>
+            <th>Left</th>
+            <th>Cut-off</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for m in menus %}
+          <tr>
+            <td>{{ m.chef_name }}</td>
+            <td>{{ m.locality }}</td>
+            <td>{{ m.dish_title }}</td>
+            <td>{{ m.diet_type }}</td>
+            <td>₹{{ m.price_inr }}</td>
+            <td>{{ m.portions_left }}</td>
+            <td>{{ m.cutoff_time }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

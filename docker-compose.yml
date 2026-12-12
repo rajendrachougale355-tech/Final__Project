@@ -1,0 +1,98 @@
+services:
+
+  db:
+    image: postgres:16-alpine
+    container_name: gkd_db
+    restart: unless-stopped
+    env_file:
+      - .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - gkd_net
+
+  web:
+    build:
+      context: ./app
+      dockerfile: Dockerfile
+    container_name: gkd_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    command: >
+      sh -c "python -c 'from db import init_db; init_db()' &&
+             gunicorn --workers 2 --bind 0.0.0.0:5000 app:app"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - gkd_net
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: gkd_nginx
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - gkd_net
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: gkd_prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alert_rules.yml:/etc/prometheus/alert_rules.yml:ro
+      - prom_data:/prometheus
+    depends_on:
+      web:
+        condition: service_healthy
+    networks:
+      - gkd_net
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: gkd_grafana
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./grafana/dashboards:/etc/grafana/dashboards:ro
+    depends_on:
+      - prometheus
+    networks:
+      - gkd_net
+
+volumes:
+  pg_data:
+  prom_data:
+  grafana_data:
+
+networks:
+  gkd_net:
+    driver: bridge

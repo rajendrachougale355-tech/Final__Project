@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GharKaDabba | Fresh Home-Cooked Meals</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; line-height: 1.5; }
+    .container { max-width: 1040px; margin: 0 auto; padding: 28px 18px; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; border-bottom: 1px solid #1e293b; padding-bottom: 16px; }
+    h1 { margin: 0; font-size: 1.6rem; color: #38bdf8; }
+    .subtitle { margin: 4px 0 0; color: #94a3b8; font-size: 0.92rem; }
+    .nav-link { background: #1e293b; color: #f8fafc; text-decoration: none; padding: 9px 14px; border-radius: 8px; border: 1px solid #334155; font-weight: 600; font-size: 0.9rem; }
+    .nav-link:hover { border-color: #38bdf8; color: #38bdf8; }
+    .filters { display: flex; gap: 8px; margin-bottom: 20px; }
+    .filter-btn { text-decoration: none; padding: 6px 14px; border-radius: 999px; background: #1e293b; color: #cbd5e1; font-size: 0.85rem; border: 1px solid #334155; }
+    .filter-btn.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 700; }
+    .flash { padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 0.92rem; }
+    .flash.success { background: #064e3b; color: #a7f3d0; border: 1px solid #10b981; }
+    .flash.error { background: #450a0a; color: #fecaca; border: 1px solid #ef4444; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 18px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .top-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .badge { font-size: 0.75rem; padding: 3px 9px; border-radius: 999px; font-weight: 700; }
+    .veg { background: #064e3b; color: #6ee7b7; }
+    .nonveg { background: #7f1d1d; color: #fca5a5; }
+    .fssai { font-size: 0.74rem; color: #94a3b8; }
+    .dish-title { margin: 6px 0; font-size: 1.15rem; color: #f8fafc; }
+    .chef-meta { font-size: 0.84rem; color: #38bdf8; margin-bottom: 8px; }
+    .desc { font-size: 0.88rem; color: #cbd5e1; margin: 0 0 12px; }
+    .meta-line { display: flex; justify-content: space-between; font-size: 0.85rem; color: #e2e8f0; margin-bottom: 12px; background: #0f172a; padding: 8px 10px; border-radius: 8px; }
+    .order-form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .order-form input { padding: 8px 10px; border-radius: 6px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; font-size: 0.85rem; }
+    .order-form .full { grid-column: 1 / -1; }
+    button { background: #38bdf8; color: #0f172a; border: none; padding: 9px 14px; border-radius: 6px; font-weight: 700; cursor: pointer; font-size: 0.88rem; }
+    button:hover { background: #7dd3fc; }
+    .sold-out { background: #334155; color: #94a3b8; text-align: center; padding: 9px; border-radius: 6px; font-weight: 600; font-size: 0.88rem; }
+    .orders-box { margin-top: 34px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    .orders-box h2 { margin: 0 0 12px; font-size: 1.15rem; color: #38bdf8; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 8px; border-bottom: 1px solid #334155; }
+    th { color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>GharKaDabba</h1>
+        <p class="subtitle">Pre-booked home-cooked meals by neighborhood home chefs • Batch-prepared before cut-off</p>
+      </div>
+      <a class="nav-link" href="/chef">+ Home Chef Portal</a>
+    </header>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash {{ category }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <div class="filters">
+      <a class="filter-btn {% if diet_filter == 'All' %}active{% endif %}" href="/?diet=All">All Meals</a>
+      <a class="filter-btn {% if diet_filter == 'Veg' %}active{% endif %}" href="/?diet=Veg">Pure Veg</a>
+      <a class="filter-btn {% if diet_filter == 'Non-Veg' %}active{% endif %}" href="/?diet=Non-Veg">Non-Veg</a>
+    </div>
+
+    <div class="grid">
+      {% for m in menus %}
+      <div class="card">
+        <div>
+          <div class="top-row">
+            <span class="badge {% if m.diet_type == 'Veg' %}veg{% else %}nonveg{% endif %}">{{ m.diet_type }}</span>
+            <span class="fssai">✓ {{ m.fssai_no }}</span>
+          </div>
+          <h3 class="dish-title">{{ m.dish_title }}</h3>
+          <div class="chef-meta">{{ m.chef_name }} • {{ m.locality }}</div>
+          <p class="desc">{{ m.description }}</p>
+        </div>
+
+        <div>
+          <div class="meta-line">
+            <span><strong>₹{{ m.price_inr }}</strong> / dabba</span>
+            <span><strong>{{ m.portions_left }}</strong> left</span>
+            <span>Cut-off: <strong>{{ m.cutoff_time }}</strong></span>
+          </div>
+
+          {% if m.portions_left > 0 %}
+          <form class="order-form" method="POST" action="/order">
+            <input type="hidden" name="menu_id" value="{{ m.id }}" />
+            <input type="text" name="customer_name" placeholder="Your name" required />
+            <input type="text" name="customer_phone" placeholder="Mobile / WhatsApp" required />
+            <input type="number" name="quantity" min="1" max="{{ m.portions_left }}" value="1" required />
+            <button type="submit">Book Dabba</button>
+          </form>
+          {% else %}
+          <div class="sold-out">Sold Out for Today</div>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="orders-box">
+      <h2>Recent Confirmed Bookings</h2>
+      {% if recent_orders %}
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Meal</th>
+            <th>Kitchen</th>
+            <th>Qty</th>
+            <th>Total</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td>#{{ o.id }}</td>
+            <td>{{ o.customer_name }}</td>
+            <td>{{ o.dish_title }}</td>
+            <td>{{ o.chef_name }}</td>
+            <td>{{ o.quantity }}</td>
+            <td>₹{{ o.total_inr }}</td>
+            <td>{{ o.status }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <p class="subtitle">No bookings yet today. Book a dabba above to test live inventory & metrics.</p>
+      {% endif %}
+    </div>
+  </div>
+</body>
+</html>
