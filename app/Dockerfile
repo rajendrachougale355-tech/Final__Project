@@ -6,7 +6,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 
 FROM python:3.12-slim
-RUN apt-get update && apt-get install -y --no-install-recommends libpq-dev curl \
+RUN apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends libpq-dev curl \
     && rm -rf /var/lib/apt/lists/* \
     && useradd -m -u 1000 appuser
 
