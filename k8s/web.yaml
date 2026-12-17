@@ -1,0 +1,66 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gkd-web
+  namespace: gharkadabba
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: gkd-web
+  template:
+    metadata:
+      labels:
+        app: gkd-web
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: wait-for-db
+          image: busybox:1.36
+          command: ["sh", "-c", "until nc -z gkd-db 5432; do echo waiting for gkd-db; sleep 2; done"]
+      containers:
+        - name: web
+          image: gharkadabba-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 5000
+          envFrom:
+            - configMapRef:
+                name: gkd-config
+            - secretRef:
+                name: gkd-secret
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gkd-web
+  namespace: gharkadabba
+spec:
+  type: ClusterIP
+  selector:
+    app: gkd-web
+  ports:
+    - port: 80
+      targetPort: 5000
